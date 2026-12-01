@@ -1,6 +1,7 @@
 #!/usr/bin/php
 <?php
 require_once __DIR__ . '/../RabbitMQ/rabbitMQLib.inc';
+require_once __DIR__ . '/authentication/login.php.inc';
 
 function requestManager($request){
 
@@ -29,13 +30,13 @@ if (!isset($request['type'])){
 		 //this will go into the database and check if username exists
 		 $db = new mysqli('127.0.0.1', 'dbUser', '12345', 'authenticationdb' );
 		 
-		 $chkUser = $db->prepare("SELECT userid, username, password FROM users WHERE username = ?");
+		 $chkUser = $db->prepare("SELECT userid, username, password, email FROM users WHERE username = ?");
 		 $chkUser->bind_param('s', $username);
 		 $chkUser->execute();
 		 $user = $chkUser->get_result()->fetch_assoc();
 		 $chkUser->close();
 	
-	if(!$user || $user['password'] != $password)
+	if(!$user || !password_verify($password, $user['password']))
 	{
 		echo " login failed for '$username'" . PHP_EOL;
 		return array(
@@ -44,25 +45,13 @@ if (!isset($request['type'])){
 		);
 	}
 
-	//this will be the lines of code that generate a session key AND store it
-	$sessionId = bin2hex(random_bytes(32));
-	$date = new DateTime();
-        $date->modify('+1 hour');
-        $expires_at = $date->format('Y-m-d H:i:s');
-	$addSession = $db->prepare("INSERT INTO sessions (sessionid, userid, expires_at)
-	VALUES (?, ?, ?)");
-	$addSession->bind_param('sis', $sessionId, $user['userid'], $expires_at);
-	$addSession->execute();
-	$addSession->close();
-	$db->close();
+	$loginDB = new loginDB();
 
-	echo "login OK for '{$user['username']}', session key stored" . PHP_EOL;
-	return array(
-		"returnCode" => 0,
-		"message" => "Login successful",
-		"sessionID" => $sessionId,
-		"username" => $user['username']
-		);
+	$response = $loginDB->startTwoFactor(
+		$user['userid'], $user['email']
+	);
+	$db->close();
+	return $response;
 	}
 	 catch (mysqli_sql_exception $exception)
 	{
@@ -80,7 +69,92 @@ if (!isset($request['type'])){
 			"message" => "Server error, plese try again."
 			);
 		}
-	}
+}
+else if ($request['type'] == "verifyOTP")
+{
+    try
+    {
+        $challengeId = $request['challengeID'] ?? '';
+        $otp = $request['otp'] ?? '';
+
+        if ($challengeId === '' || $otp === '')
+        {
+            return array(
+                "returnCode" => 1,
+                "message" => "Challenge ID and OTP required"
+            );
+        }
+
+        $loginDB = new loginDB();
+
+        $response = $loginDB->verifyTwoFactor(
+            $challengeId,
+            $otp
+        );
+
+        if ($response['returnCode'] != 101)
+        {
+            return array(
+                "returnCode" => 1,
+                "message" => "Invalid or expired OTP"
+            );
+        }
+
+        // OTP verified, create session
+        $userid = $response['userid'];
+
+        $db = new mysqli(
+            '127.0.0.1',
+            'dbUser',
+            '12345',
+            'authenticationdb'
+        );
+
+        $sessionId = bin2hex(random_bytes(32));
+
+        $date = new DateTime();
+        $date->modify('+1 hour');
+        $expires_at = $date->format('Y-m-d H:i:s');
+
+        $addSession = $db->prepare("
+            INSERT INTO sessions (sessionid, userid, expires_at)
+            VALUES (?, ?, ?)
+        ");
+
+        $addSession->bind_param('sis', $sessionId, $userid, $expires_at);
+        $addSession->execute();
+        $addSession->close();
+
+        // Retrieve username for frontend
+        $stmt = $db->prepare("
+            SELECT username FROM users WHERE userid = ?
+        ");
+
+        $stmt->bind_param('i', $userid);
+        $stmt->execute();
+        $user = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        $db->close();
+
+        return array(
+            "returnCode" => 0,
+            "message" => "Login successful",
+            "sessionID" => $sessionId,
+            "username" => $user['username']
+        );
+    }
+    catch (Throwable $exception)
+    {
+        echo "2FA Error: " . $exception->getMessage() . PHP_EOL;
+
+        return array(
+            "returnCode" => 1,
+            "message" => "2FA verification failed"
+        );
+    }
+}	
+	
 }
 chdir(__DIR__ . '/../RabbitMQ');
 
