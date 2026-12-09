@@ -77,8 +77,9 @@ require_once __DIR__ . '/../../RabbitMQ/rabbitMQLib.inc';
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" contact="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous"> 
 	<link rel="stylesheet" href="main.css">
-	<title>Register</title>
+	<title>Register</title> 
 </head>
 <body>
 	<div class="Authentication_container">
@@ -102,7 +103,7 @@ require_once __DIR__ . '/../../RabbitMQ/rabbitMQLib.inc';
 			</div>
 			<div class="Authentication_form">
 				<label for="password">Password</label>
-				<input type="text" id="password" name="password" required />
+				<input type="password" id="password" name="password" required />
 			</div>
 			<input type="submit" value="Register" class="submit_button"/>
 		</form>
