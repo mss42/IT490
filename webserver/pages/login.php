@@ -22,15 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	else {
 		$password = '';
 	}
-//deleted }
 
-/*
-	if ($username === '' || $password === '') {
-		$_SESSION['error'] = "A username and password is required";
-		header("Location: login.php");
-		exit();
-	}
- */
 	//save dir
 	$oldDir = getcwd();
 
@@ -50,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	
 	
 	$response = $client->send_request($request);
+
 /*
 	if (!is array($response) || !isset($response['returnCode'])) {
 		$_SESSION['error'] = "Unexpected error from server. Try Again";
@@ -58,8 +51,74 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	}
 */ 
 	//login successful
-	if ($response['returnCode'] == 0) {
+//	if ($response['returnCode'] == 0) {    need this just in case mfa not work
 
+	//new test
+	if ($response['returnCode'] == 200 && $response['requires2FA'] == true  && isset($response['challengeID'])) {
+
+		$_SESSION['mfa'] = $username;
+		$_SESSION['challengeID'] = $response['challengeID'];
+		header("Location: mfa.php");
+		exit();
+	}
+	else {
+		$_SESSION['error'] = "Login Failed";
+		header("Location: login.php");
+		exit();
+	}
+
+
+
+		/* start of old test for mfa
+		if(isset($response['username'])) {
+			$_SESSION['mfa'] = $response['username'];
+		}
+		else {
+			$_SESSION['mfa'] = $username;
+		}
+
+		//conecting mfa to authServer
+		//save dir
+		$oldDir = getcwd();
+
+		//change to rabbit folder
+		chdir(__DIR__ . '/../../RabbitMQ');
+
+		$client = new rabbitMQClient("testRabbitMQ.ini", "authServer");
+
+		//change back to the original DIR
+		chdir($oldDir);
+
+		//mfa request
+		$mfaRequest = array();
+		$mfaRequest['type'] = "getOTP";
+		$mfaRequest['userid'] = $response['userid'];
+		$mfaRequest['email'] = $response['email'];
+
+		$mfaResponse = $client->send_request($mfaRequest);
+
+		if (isset($mfaResponse['returnCode']) && $mfaResponse['returnCode'] == 200) {
+			$_SESSION['challengeID'] = $mfaResponse['challengeID'];
+			header("Location: mfa.php");
+			exit();
+		}
+		else {
+			unset($_SESSION['mfa']);
+			$_SESSION['error'] = "Could not send OTP";
+			header("Location: login.php");
+			exit();
+		}
+	}
+	else {
+		$_SESSION['error'] = "Invalid username or password";
+		header("Location: login.php");
+		exit();
+	}
+
+	//end of test code above 
+*/
+
+/*   commented out until delet if error since this was directing to landing had to change since now mfa is needed
 		//create a session id 
 		session_regenerate_id(true);
 
@@ -82,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		header("Location: landing.php");
 		exit();
 	}
-} //delete if error
+} */   //delete if error
 /*
 //logs user in if return code was succesful
 if ($response['returnCode'] == 0) {
@@ -176,7 +235,7 @@ header("Location: login.php");
 exit();
  
  */
-
+} 
 
 ?>
 
@@ -185,8 +244,9 @@ exit();
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial scale=1.0">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous"> 
 	<link rel="stylesheet" href="main.css">
-	<title>Login</title>
+	<title>Login</title> 
 </head>
 <body>
 	<div class="Authentication_container">
@@ -198,7 +258,7 @@ exit();
 			</div>
 			<div class="Authentication_form">
 				<label for="password">Password</label>
-				<input type="text" id="password" name="password" required />
+				<input type="password" id="password" name="password" required />
 			</div>
 			<input type="submit" id="login" value="Login" class="submit_button" />
 		</form>

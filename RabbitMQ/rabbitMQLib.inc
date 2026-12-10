@@ -75,8 +75,9 @@ class rabbitMQServer
 			$conn_queue->setName($msg->getReplyTo());
 			$replykey = $this->routing_key.".response";
 			$conn_queue->bind($exchange->getName(),$replykey);
-			$exchange->publish(json_encode($response),$replykey,AMQP_NOPARAM,array('correlation_id'=>$msg->getCorrelationId()));
-
+			$exchange->publish(json_encode($response),$replykey,AMQP_NOPARAM,
+			array('correlation_id'=>$msg->getCorrelationId()));
+ 			
 				return;
 			}
 		}
@@ -209,12 +210,17 @@ class rabbitMQClient
 			$exchange = new AMQPExchange($channel);
       $exchange->setName($this->exchange);
       $exchange->setType($this->exchange_type);
-
+	
+      
       $callback_queue = new AMQPQueue($channel);
       $queueName = "reply_" . bin2hex(random_bytes(12));
       $callback_queue->setName($queueName);
       $callback_queue->setFlags(AMQP_AUTODELETE);
+<<<<<<< HEAD
     //  $callback_queue->setName($this->queue."_response");
+=======
+     // $callback_queue->setName($this->queue."_response");
+>>>>>>> main
       $callback_queue->declare();
 			$callback_queue->bind($exchange->getName(),$this->routing_key.".response");
 
