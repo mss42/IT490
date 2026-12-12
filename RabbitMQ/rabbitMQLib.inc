@@ -216,11 +216,7 @@ class rabbitMQClient
       $queueName = "reply_" . bin2hex(random_bytes(12));
       $callback_queue->setName($queueName);
       $callback_queue->setFlags(AMQP_AUTODELETE);
-<<<<<<< HEAD
-    //  $callback_queue->setName($this->queue."_response");
-=======
      // $callback_queue->setName($this->queue."_response");
->>>>>>> main
       $callback_queue->declare();
 			$callback_queue->bind($exchange->getName(),$this->routing_key.".response");
 
