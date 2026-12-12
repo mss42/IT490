@@ -67,57 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		exit();
 	}
 
-
-
-		/* start of old test for mfa
-		if(isset($response['username'])) {
-			$_SESSION['mfa'] = $response['username'];
-		}
-		else {
-			$_SESSION['mfa'] = $username;
-		}
-
-		//conecting mfa to authServer
-		//save dir
-		$oldDir = getcwd();
-
-		//change to rabbit folder
-		chdir(__DIR__ . '/../../RabbitMQ');
-
-		$client = new rabbitMQClient("testRabbitMQ.ini", "authServer");
-
-		//change back to the original DIR
-		chdir($oldDir);
-
-		//mfa request
-		$mfaRequest = array();
-		$mfaRequest['type'] = "getOTP";
-		$mfaRequest['userid'] = $response['userid'];
-		$mfaRequest['email'] = $response['email'];
-
-		$mfaResponse = $client->send_request($mfaRequest);
-
-		if (isset($mfaResponse['returnCode']) && $mfaResponse['returnCode'] == 200) {
-			$_SESSION['challengeID'] = $mfaResponse['challengeID'];
-			header("Location: mfa.php");
-			exit();
-		}
-		else {
-			unset($_SESSION['mfa']);
-			$_SESSION['error'] = "Could not send OTP";
-			header("Location: login.php");
-			exit();
-		}
-	}
-	else {
-		$_SESSION['error'] = "Invalid username or password";
-		header("Location: login.php");
-		exit();
-	}
-
-	//end of test code above 
-*/
-
 /*   commented out until delet if error since this was directing to landing had to change since now mfa is needed
 		//create a session id 
 		session_regenerate_id(true);
