@@ -81,7 +81,7 @@ require_once __DIR__ . '/../../RabbitMQ/rabbitMQLib.inc';
 	<link rel="stylesheet" href="main.css">
 	<title>Register</title> 
 </head>
-<body>
+<body class="d-flex flex-column justify-content-center align-items-center min-vh-100" style="background-color: #A6B8C9;">
 	<div class="Authentication_container">
 		<h1>Register Here</h1>
 		<form action="register.php" method="POST">

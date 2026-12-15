@@ -197,7 +197,7 @@ exit();
 	<link rel="stylesheet" href="main.css">
 	<title>Login</title> 
 </head>
-<body>
+<body class="d-flex flex-column justify-content-center align-items-center min-vh-100" style="background-color: #A6B8C9;">
 	<div class="Authentication_container">
 		<h1>Login</h1>
 		<form action="login.php" method="POST">
