@@ -65,9 +65,11 @@ function requestManager($request)
 	
 	$insertUser = $db->prepare("INSERT INTO users (email, first_name, last_name, username, password)
 		VALUES (?, ?, ?, ?, ?)");
+	$plainPass = $request['password'];
+	$hashPass = password_hash($plainPass, PASSWORD_DEFAULT);
 
 	$insertUser->bind_param("sssss", $request['email'], $request['first_name'], $request['last_name'],
-		$request['username'], $request['password']);
+		$request['username'], $hashPass);
 
 	if ($insertUser->execute()){
 		return array(
