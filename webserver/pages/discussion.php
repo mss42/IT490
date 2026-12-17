@@ -186,7 +186,7 @@ catch (Throwable $error) {
 	<link rel="stylesheet" href="main.css"> 
 </head>
 
-<body>
+<body style="background-color: #A6B8C9;">
 <h1>Anime Discussions</h1>
 
 <p>

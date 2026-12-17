@@ -54,7 +54,7 @@ try {
 	<link rel="stylesheet" href="main.css"> 
 </head>
 
-<body>
+<body style="background-color: #A6B8C9;">
 	<nav>
 	<a href="landing.php">Home</a>
 	<a href="recommendation.php">Recommendations</a>

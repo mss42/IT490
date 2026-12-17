@@ -107,12 +107,11 @@ require_once __DIR__ . '/../../RabbitMQ/rabbitMQLib.inc';
 			</div>
 			<input type="submit" value="Register" class="submit_button"/>
 		</form>
+
+	<a href="login.php" class "button">LoginPage</a>
+
 	</div>
 
-	
-	<div class = "login_back">
-		<a href="login.php" class "button">LoginPage</a>
-	</div>
 	<?php if (!empty($error)): ?>
 	<script>
 		alert(<?php echo json_encode($error); ?>);

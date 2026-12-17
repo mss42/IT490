@@ -59,39 +59,9 @@ function displayText($value) {
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous"> 
 	<link rel="stylesheet" href="main.css"> 
 
-	<style>
-		.recommendations {
-			max-width: 1100px;
-			margin: 40px auto;
-			padding: 20px;
-		}
-
-		.recommendation-grid {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
-			gap: 20px;
-			margin-top: 25px;
-		}
-
-		.recommendation-card h3 {
-			margin-top: 0;
-		}
-
-		.recommendation-card img {
-			width: 100%;
-			border-radius: 8px;
-		}
-
-		.recommendation-card a {
-			display: inline-block;
-			margin-top: 10px;
-		}
-
-	</style>
-
 </head>
 
-<body>
+<body style="background-color: #A6B8C9;">
 
 	<nav>
 	<a href="landing.php">Home</a>

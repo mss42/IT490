@@ -119,7 +119,7 @@ catch (Throwable $error) {
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous"> 
 	<link rel="stylesheet" href="main.css"> 
 </head>
-<body>
+<body style="background-color: #A6B8C9;">
 <h1>Welcome in <?php echo htmlspecialchars($_SESSION['username']); ?> <h1>
 
 <p><a href="login.php">Logout</a></p>
