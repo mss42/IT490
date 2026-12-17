@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . '/../RabbitMQ/rabbitMQLib.inc';
 require_once __DIR__ . '/authentication/login.php.inc';
+require_once __DIR__ . '/../RabbitMQ/logging.php.inc';
 
 function requestManager($request){
 
@@ -38,6 +39,7 @@ if (!isset($request['type'])){
 	
 	if(!$user || !password_verify($password, $user['password']))
 	{
+		//sendLog("backend", "WARNING", "Login failed");
 		echo " login failed for '$username'" . PHP_EOL;
 		return array(
 			"returnCode" => 1,
@@ -56,6 +58,7 @@ if (!isset($request['type'])){
 	 catch (mysqli_sql_exception $exception)
 	{
 		echo " DB Error: " . $exception->getMessage() . PHP_EOL;
+		//sendLog("backend", "ERROR", "DB Error");
 		return array(
 			"returnCode" => 1,
 			"message" => "Database error, please try again"
@@ -64,6 +67,7 @@ if (!isset($request['type'])){
 	catch (Throwable $exception)
 	{
 		echo " Error: " . $exception->getMessage() . PHP_EOL;
+		//sendLog("backend", "ERROR", "Server Error");
 		return array(
 			"returnCode" => 1,
 			"message" => "Server error, plese try again."
@@ -94,6 +98,7 @@ else if ($request['type'] == "verifyOTP")
 
         if ($response['returnCode'] != 101)
         {
+		//sendLog("backend", "INFO", "OTP Error");
             return array(
                 "returnCode" => 1,
                 "message" => "Invalid or expired OTP"
@@ -137,6 +142,7 @@ else if ($request['type'] == "verifyOTP")
 
         $db->close();
 
+	//sendLog("backend", "INFO", "Login Success");
         return array(
             "returnCode" => 0,
             "message" => "Login successful",
@@ -146,8 +152,8 @@ else if ($request['type'] == "verifyOTP")
     }
     catch (Throwable $exception)
     {
-        echo "2FA Error: " . $exception->getMessage() . PHP_EOL;
-
+        //echo "2FA Error: " . $exception->getMessage() . PHP_EOL;
+	sendLog("backend", "WARNING", "2FA Failed");
         return array(
             "returnCode" => 1,
             "message" => "2FA verification failed"
